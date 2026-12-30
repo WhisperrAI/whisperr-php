@@ -55,11 +55,16 @@ class Transport implements TransportInterface, PublisherTransportInterface
         }
         if (!empty($op['channels'])) {
             $body['channels'] = array_map(static function (array $c): array {
-                $out = [
-                    'channel' => $c['type'] ?? $c['channel'],
-                    'address' => $c['address'],
-                    'opted_in' => $c['opted_in'] ?? true,
-                ];
+                $channel = $c['type'] ?? $c['channel'];
+                $out = ['channel' => $channel, 'address' => $c['address']];
+                // SMS consent is never assumed: without an explicit value the
+                // field is omitted. The server reads channel names trimmed and
+                // case-insensitively.
+                $isSms = is_string($channel) && strtolower(trim($channel)) === 'sms';
+                $optedIn = $c['opted_in'] ?? ($isSms ? null : true);
+                if ($optedIn !== null) {
+                    $out['opted_in'] = $optedIn;
+                }
                 if (array_key_exists('verified', $c) && $c['verified'] !== null) {
                     $out['verified'] = $c['verified'];
                 }

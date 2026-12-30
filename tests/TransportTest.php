@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Whisperr\Tests;
 
 use PHPUnit\Framework\TestCase;
+use Whisperr\Whisperr;
 
 final class TransportTest extends TestCase
 {
@@ -58,9 +59,46 @@ final class TransportTest extends TestCase
         ]);
 
         $this->assertSame(
-            [['channel' => 'sms', 'address' => '+15551234567', 'opted_in' => true, 'verified' => true]],
+            [['channel' => 'sms', 'address' => '+15551234567', 'verified' => true]],
             $t->captured['body']['channels'],
         );
+    }
+
+    /** @dataProvider consentCases */
+    public function testIdentifyConsentOnTheWire(array $params, array $expected): void
+    {
+        $t = $this->transport();
+        $client = new Whisperr(['api_key' => 'wrk_test', 'transport' => $t]);
+        $client->identify('u1', $params);
+        $client->flush();
+
+        $this->assertSame([$expected], $t->captured['body']['channels']);
+    }
+
+    /** @return array<string,array{array<string,mixed>,array<string,mixed>}> */
+    public static function consentCases(): array
+    {
+        $phone = '+15551234567';
+        $sms = ['channel' => 'sms', 'address' => $phone];
+        $email = ['channel' => 'email', 'address' => 'a@b.com', 'opted_in' => true];
+        $push = ['channel' => 'push', 'address' => 'tok', 'opted_in' => true];
+
+        return [
+            'phone shortcut' => [['phone' => $phone], $sms],
+            'sms by type, no consent' => [['channels' => [['type' => 'sms', 'address' => $phone]]], $sms],
+            'sms by channel, no consent' => [['channels' => [$sms]], $sms],
+            'sms, null consent' => [['channels' => [$sms + ['opted_in' => null]]], $sms],
+            'sms, name the server normalizes' => [
+                ['channels' => [['type' => ' SMS ', 'address' => $phone]]],
+                ['channel' => ' SMS ', 'address' => $phone],
+            ],
+            'sms, explicit true' => [['channels' => [$sms + ['opted_in' => true]]], $sms + ['opted_in' => true]],
+            'sms, explicit false' => [['channels' => [$sms + ['opted_in' => false]]], $sms + ['opted_in' => false]],
+            'email shortcut' => [['email' => 'a@b.com'], $email],
+            'email, no consent' => [['channels' => [['type' => 'email', 'address' => 'a@b.com']]], $email],
+            'push shortcut' => [['push_token' => 'tok'], $push],
+            'push, no consent' => [['channels' => [['type' => 'push', 'address' => 'tok']]], $push],
+        ];
     }
 
     public function testEmptyBatchShortCircuits(): void

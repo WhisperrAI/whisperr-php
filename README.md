@@ -39,6 +39,19 @@ Whisperr::track($subscription->user_id, 'billing_issue_started', ['failure_code'
 Whisperr::identify(auth()->id(), ['traits' => ['plan' => 'pro'], 'email' => $user->email]);
 ```
 
+The `phone` shortcut does not opt the number in to SMS. A new number stays
+pending. A number that Whisperr already has keeps its stored consent. When your
+records show the user's SMS choice, send it in `channels`:
+
+```php
+Whisperr::identify(auth()->id(), ['channels' => [
+    ['type' => 'sms', 'address' => $user->phone, 'opted_in' => true], // false opts the number out
+]]);
+```
+
+When you pass `channels`, the `email`, `phone` and `push_token` shortcuts in the
+same call are ignored. Put every address in `channels`.
+
 Events are buffered during the request and flushed **after the response is sent**
 (via the app's `terminating` hook), so tracking adds no latency to the response.
 
