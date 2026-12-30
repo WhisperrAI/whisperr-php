@@ -22,8 +22,8 @@ use Whisperr\Contracts\PublisherTransportInterface;
  */
 class Whisperr
 {
-    /** SDK release. Sent as context.sdk_version on every event; matches the git tag (v0.4.0). */
-    public const VERSION = '0.4.0';
+    /** SDK release. Sent as context.sdk_version on every event; matches the git tag (v0.5.0). */
+    public const VERSION = '0.5.0';
     /** Sent as context.sdk_name on every event. */
     public const SDK_NAME = 'whisperr-php';
 

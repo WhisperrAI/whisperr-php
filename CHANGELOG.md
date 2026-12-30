@@ -3,7 +3,7 @@
 Packagist reads versions from git tags (`vX.Y.Z`). `Whisperr::VERSION` must
 match the newest entry here; a test checks it.
 
-## 0.4.0 - 2026-10-23
+## 0.5.0 - 2026-10-23
 
 ### Added
 
