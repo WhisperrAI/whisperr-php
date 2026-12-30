@@ -21,8 +21,8 @@ use Whisperr\Contracts\PublisherTransportInterface;
  */
 class Whisperr
 {
-    /** SDK release. Sent as context.sdk_version on every event; matches the git tag (v0.3.0). */
-    public const VERSION = '0.3.0';
+    /** SDK release. Sent as context.sdk_version on every event; matches the git tag (v0.4.0). */
+    public const VERSION = '0.4.0';
     /** Sent as context.sdk_name on every event. */
     public const SDK_NAME = 'whisperr-php';
 
@@ -74,7 +74,13 @@ class Whisperr
         }
     }
 
-    /** @param array<string,mixed> $params traits, email, phone, push_token, preferred_channel, channels */
+    /**
+     * The email and push_token shortcuts mark the address opted in. The phone
+     * shortcut does not state SMS consent; to state it, pass a channels entry
+     * with an explicit opted_in.
+     *
+     * @param array<string,mixed> $params traits, email, phone, push_token, preferred_channel, channels
+     */
     public function identify(string $externalUserId, array $params = []): void
     {
         if ($this->disabled || $externalUserId === '') {
@@ -283,7 +289,7 @@ class Whisperr
             $out[] = ['type' => 'email', 'address' => $p['email'], 'opted_in' => true];
         }
         if (!empty($p['phone'])) {
-            $out[] = ['type' => 'sms', 'address' => $p['phone'], 'opted_in' => true];
+            $out[] = ['type' => 'sms', 'address' => $p['phone']];
         }
         if (!empty($p['push_token'])) {
             $out[] = ['type' => 'push', 'address' => $p['push_token'], 'opted_in' => true];

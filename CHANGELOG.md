@@ -3,6 +3,19 @@
 Packagist reads versions from git tags (`vX.Y.Z`). `Whisperr::VERSION` must
 match the newest entry here; a test checks it.
 
+## 0.4.0 - 2026-12-30
+
+### Changed
+
+- SMS consent is now explicit. The `phone` shortcut on `identify()` and an
+  `sms` entry in `channels` without `opted_in` no longer send `opted_in: true`.
+  They send no `opted_in`. A new number stays pending, and a known number keeps
+  its stored consent.
+- To opt a number in, send
+  `'channels' => [['type' => 'sms', 'address' => $phone, 'opted_in' => true]]`.
+  An explicit `true` or `false` is sent as before.
+- The email and push defaults do not change.
+
 ## 0.3.0 - 2026-10-12
 
 Whisperr spec contract v2 for server SDKs.

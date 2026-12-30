@@ -55,11 +55,14 @@ class Transport implements TransportInterface, PublisherTransportInterface
         }
         if (!empty($op['channels'])) {
             $body['channels'] = array_map(static function (array $c): array {
-                $out = [
-                    'channel' => $c['type'] ?? $c['channel'],
-                    'address' => $c['address'],
-                    'opted_in' => $c['opted_in'] ?? true,
-                ];
+                $channel = $c['type'] ?? $c['channel'];
+                $out = ['channel' => $channel, 'address' => $c['address']];
+                // SMS consent is never assumed: without an explicit value the
+                // field is omitted.
+                $optedIn = $c['opted_in'] ?? (self::isSms($channel) ? null : true);
+                if ($optedIn !== null) {
+                    $out['opted_in'] = $optedIn;
+                }
                 if (array_key_exists('verified', $c) && $c['verified'] !== null) {
                     $out['verified'] = $c['verified'];
                 }
@@ -67,6 +70,19 @@ class Transport implements TransportInterface, PublisherTransportInterface
             }, $op['channels']);
         }
         return $body;
+    }
+
+    /**
+     * Whether the server reads this channel name as SMS. It ignores case and
+     * outer Unicode whitespace.
+     *
+     * @param mixed $channel
+     */
+    private static function isSms($channel): bool
+    {
+        // Compare the JSON value, because a backed enum is sent as its value.
+        $name = json_decode((string) json_encode($channel));
+        return is_string($name) && preg_match('/^[\s\x{85}\p{Z}]*sms[\s\x{85}\p{Z}]*$/iuD', $name) === 1;
     }
 
     /** @param array<string,mixed> $event */

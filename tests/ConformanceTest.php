@@ -78,7 +78,10 @@ final class ConformanceTest extends TestCase
         }
         if (isset($s['channels'])) {
             $params['channels'] = array_map(static function ($ch) {
-                $c = ['type' => $ch['type'], 'address' => $ch['address'], 'opted_in' => $ch['optedIn'] ?? true];
+                $c = ['type' => $ch['type'], 'address' => $ch['address']];
+                if (array_key_exists('optedIn', $ch)) {
+                    $c['opted_in'] = $ch['optedIn'];
+                }
                 if (array_key_exists('verified', $ch)) {
                     $c['verified'] = $ch['verified'];
                 }
