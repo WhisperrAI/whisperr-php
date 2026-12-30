@@ -58,10 +58,8 @@ class Transport implements TransportInterface, PublisherTransportInterface
                 $channel = $c['type'] ?? $c['channel'];
                 $out = ['channel' => $channel, 'address' => $c['address']];
                 // SMS consent is never assumed: without an explicit value the
-                // field is omitted. The server reads channel names trimmed and
-                // case-insensitively.
-                $isSms = is_string($channel) && strtolower(trim($channel)) === 'sms';
-                $optedIn = $c['opted_in'] ?? ($isSms ? null : true);
+                // field is omitted.
+                $optedIn = $c['opted_in'] ?? (self::isSms($channel) ? null : true);
                 if ($optedIn !== null) {
                     $out['opted_in'] = $optedIn;
                 }
@@ -72,6 +70,19 @@ class Transport implements TransportInterface, PublisherTransportInterface
             }, $op['channels']);
         }
         return $body;
+    }
+
+    /**
+     * Whether the server reads this channel name as SMS. It ignores case and
+     * outer Unicode whitespace.
+     *
+     * @param mixed $channel
+     */
+    private static function isSms($channel): bool
+    {
+        // Compare the JSON value, because a backed enum is sent as its value.
+        $name = json_decode((string) json_encode($channel));
+        return is_string($name) && preg_match('/^[\s\x{85}\p{Z}]*sms[\s\x{85}\p{Z}]*$/iuD', $name) === 1;
     }
 
     /** @param array<string,mixed> $event */

@@ -37,6 +37,11 @@ jobs:
           php-version: ${{ matrix.php-version }}
           extensions: curl, json, mbstring, dom, xml, xmlwriter
           coverage: none
+      # Laravel 8 and 10 need Carbon 2, which has no release without security
+      # advisories, so Composer refuses to install it. The SDK and its tests do
+      # not use Carbon. Leave it out of these jobs; the advisory check stays on.
+      - if: matrix.php-version == '8.0' || matrix.php-version == '8.1'
+        run: jq '.replace = {"nesbot/carbon":"*"}' composer.json > composer.tmp && mv composer.tmp composer.json
       - run: >-
           composer require --dev --no-interaction --prefer-dist
           'illuminate/support:${{ matrix.illuminate-version }}'
